@@ -187,6 +187,7 @@
       },
       "recoveryVersion": "1.0.1",
       "boardProfiles": [
+        "ZK_EL_GR42V_V1.1",
         "ZK_EL_GR42V_V1.2",
         "ZK_EL_GR42V_V1.2_w_NFC",
         "ZK_EL_GR42V_V1.2_w_NFC-SSD1683",

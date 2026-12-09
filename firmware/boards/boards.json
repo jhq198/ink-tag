@@ -1264,6 +1264,61 @@
       "led": "Three active-low channels recovered from the stock one-by-one R/B/G test and optically confirmed on the v1.2 bench board: MSIO0=red, MSIO1=green and GPIO31=blue. The exact board selector gates them into InkTag's common RGB status-scene engine.",
       "notes": "Uses the byte-identical GR551x application and signed OTA artifact shared with ZKC42VM. Only the bounded non-executable Full-image board selector differs. The selector also chooses the ZKC42V-specific UC8176 recipe while ZKC42VM remains SSD1683 and does not touch the ZKC42V NFC/LED pins. Actual hardware has passed BLE identity/OTA-service verification, read-only NFC UID probing, all three RGB LED channel optical checks, white clear, upright full black/red/white native device-information page, calendar and clock; faint retained factory-price content after repeated maintenance refreshes still requires ghosting regression. NFC field detection and configurable tap dispatch pass on the bench. Type-2 NDEF read and replay-safe harmless command consumption are implemented as a test candidate; phone RF writes, stale/error behavior, wake and static-NDEF restoration remain physical qualification items."
     },
+    "gr551x_zkc42v_v11": {
+      "label": "ZKC42V V1.1",
+      "mcuFamily": "Goodix GR551x",
+      "mcu": "GR5513BENDU; confirmed over read-only SWD",
+      "flashRequirement": "512 KiB package Flash (0x01000000-0x0107FFFF)",
+      "port": "goodix/gr551x",
+      "artifact": "InkTag-gr551x_zkc42v",
+      "applicationTarget": "gr551x_zkc42v",
+      "lfclkSource": "internal-rc",
+      "lfclkQualification": "The inspected ZKC42V V1.1 PCB leaves the low-frequency-crystal footprint unpopulated; firmware uses internal RC",
+      "applicationArtifact": "InkTag-gr551x_zkc42v",
+      "defaultScreenProfile": "ZKC42V_420_BWR_SSD1683",
+      "panel": "4.2-inch 400x300 BWR; SSD16xx/SSD1683-compatible controller, two RAM planes (0x24=black, 0x26=red)",
+      "panelReplaceable": true,
+      "buildQualified": true,
+      "hardwareQualified": false,
+      "nfc": false,
+      "ota": {
+        "layout": "single-with-ble-recovery-v5",
+        "application": "0x0100A000",
+        "slotSizeBytes": 176128,
+        "recoveryState": [
+          "0x010FA000",
+          "0x010FB000"
+        ],
+        "qualification": "unqualified-full-layout-pilot; V1.1 uses earlier app base 0x0100A000 vs V1.2 0x01020000"
+      },
+      "imageStore": {
+        "start": "0x01057000",
+        "sizeBytes": 163840,
+        "recordPolicy": "release-v1 logical extent; V1.1 product config starts at 0x01057000"
+      },
+      "panelWiring": {
+        "mosi": "GPIO04",
+        "sclk": "GPIO03",
+        "cs": "GPIO02",
+        "dc": "GPIO05",
+        "reset": "GPIO07",
+        "busy": "GPIO06",
+        "powerEnable": "GPIO24",
+        "evidence": "Verified on real ZKC42V V1.1 hardware: CS=2, SCLK=3, MOSI=4, D/C=5, BUSY=6 (active high), RESET=7, POWER=24. Pin wiring identical to V1.2."
+      },
+      "factoryModel": "ZKC42V V1.1",
+      "factoryPads": "VCC, GND, SWCLK, SWIO; RST exposed but not required. Also labels URX, UTX and IO. Follow printed pad names, not wire colour.",
+      "firstFlash": {
+        "selectorAddress": 3840,
+        "selectorId": 1,
+        "requiredPackageId": 5,
+        "fullArtifact": "InkTag-gr5513_zkc42v_v11-factory.bin"
+      },
+      "findKeyringStore": "none",
+      "led": null,
+      "displayTransform": "Horizontal mirror (mirror_x=true) relative to unmodified framebuffer orientation. Verified on real hardware.",
+      "notes": "ZKC42V V1.1 PCB (silkscreen ZK42V_V1.1, 3.08.01.0294). Uses SSD1683-compatible controller (vs V1.2 UC8176). Pin wiring identical to V1.2 but panel requires horizontal mirror. No RGB LED fitted. App base 0x0100A000, metadata 0x01002000. Source: EPD-nRF5 community port for ZKC42V V1.1. Shares the GR551x application/OTA artifact; only the board selector and screen recipe differ."
+    },
     "om6626_zkc42b": {
       "label": "ZKC42B",
       "mcuFamily": "OnMicro OM66xx",

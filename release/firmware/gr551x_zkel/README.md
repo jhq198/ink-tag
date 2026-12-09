@@ -16,6 +16,7 @@
 
 | 板型配置 | 预转换镜像 |
 | --- | --- |
+| [ZK_EL_GR42V_V1.1](tools/configs/ZK_EL_GR42V_V1.1.toml) | SSD1683, 4.2寸 BWR, 水平镜像 |
 | [ZK_EL_GR42V_V1.2](tools/configs/ZK_EL_GR42V_V1.2.toml) | [镜像与地址表](flash-images/ZK_EL_GR42V_V1.2/) |
 | [ZK_EL_GR42V_V1.2_w_NFC-SSD1683](tools/configs/ZK_EL_GR42V_V1.2_w_NFC-SSD1683.toml) | [镜像与地址表](flash-images/ZK_EL_GR42V_V1.2_w_NFC-SSD1683/) |
 | [ZK_EL_GR42V_V1.2_w_NFC](tools/configs/ZK_EL_GR42V_V1.2_w_NFC.toml) | [镜像与地址表](flash-images/ZK_EL_GR42V_V1.2_w_NFC/) |
