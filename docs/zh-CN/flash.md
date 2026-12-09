@@ -64,8 +64,12 @@ GR、TLSR 和 nRF52832 的 `flash-images/` 存放可直接用于烧录工具的�
 - **nRF52811** 使用 Full ZIP。内部 Flash、外置设置和 GUI 资源需要分别写入，App 与 GUI 必须配对。BAT 会处理这三部分。需要分开烧录时，可用 `generate-hex.bat` 生成三份配套 HEX。
 - **DA14585** 运行 `flash-zh.bat`，从 `full/` 读取 Full BIN。工具在写入前备份前 256 KiB，跳过原厂区域 `0x39000–0x3AFFF`，完整回读比对后才启动设备。需要 Windows、Python 3.12+ 和 SEGGER J-Link 7.88j，SRAM helper 随包提供。`ota/` 中的 IMG 用于无线更新，无需 SRAM helper。
 
+## 使用 OpenOCD + J-Link 烧录（跨平台）
+
+上述 BAT 方案仅支持 Windows。如果需要在 Linux 或 macOS 上烧录，或希望使用 OpenOCD 代替 JFlash，参见 [OpenOCD + J-Link 烧录指南](../openocd-flashing.md)。配置文件和脚本位于 [tools/openocd/](../../tools/openocd/)，支持 OM6626 ZKC42B 和 GR5513 ZKC42V V1.1/V1.2。
+
 ## 使用图形界面烧录工具
 
 各平台的图形界面烧录教程待补充。欢迎分享你实测过的操作步骤，并注明烧录软件和版本、主板丝印、使用的文件及写入地址。 [提交 Issue](https://github.com/solar2ain/ink-tag/issues) · [提交教程 PR](https://github.com/solar2ain/ink-tag/pulls)
 
-[构建固件](../build-firmware.md) · [已适配设备](supported-devices.md) · [OTA 与 Recovery](ota.md)
+[构建固件](../build-firmware.md) · [OpenOCD 烧录](../openocd-flashing.md) · [已适配设备](supported-devices.md) · [OTA 与 Recovery](ota.md)
