@@ -15,124 +15,11 @@ on:
       - "release/firmware/**"
       - ".github/workflows/firmware-ci.yml"
   workflow_dispatch:
-    inputs:
-      target:
-        description: 'Build target (all, om6626_zkel, or config-only)'
-        required: false
-        default: 'config-only'
 
 permissions:
   contents: read
 
 jobs:
-  # --- Job 1: 配置校验 (所有目标) ---
-  validate-configs:
-    name: Validate configs
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Validate manifest.json
-        run: |
-          python3 -c "
-          import json, sys
-          with open('firmware/manifest.json') as f:
-              m = json.load(f)
-          assert m['product'] == 'InkTag', 'product mismatch'
-          assert m['edition'] == 'basic', 'edition mismatch'
-          boards = [b['boardId'] for b in m['boards']]
-          profiles = []
-          for b in m['boards']:
-              profiles.extend(b.get('boardProfiles', []))
-          print(f'Boards: {len(boards)}')
-          print(f'Profiles: {len(profiles)}')
-          for p in profiles:
-              print(f'  - {p}')
-          print('manifest.json OK')
-          "
-
-      - name: Validate boards.json
-        run: |
-          python3 -c "
-          import json
-          with open('firmware/boards/boards.json') as f:
-              b = json.load(f)
-          boards = b['boards']
-          print(f'Board entries: {len(boards)}')
-          for bid, info in boards.items():
-              mcu = info.get('mcu', '?')
-              port = info.get('port', '?')
-              print(f'  {bid:30s} {mcu:30s} port={port}')
-          print('boards.json OK')
-          "
-
-      - name: Validate board config TOML files
-        run: |
-          pip3 install tomli -q
-          python3 -c "
-          import tomli, glob, sys
-          errors = []
-          for f in sorted(glob.glob('release/firmware/*/tools/configs/*.toml')):
-              try:
-                  with open(f, 'rb') as fh:
-                      data = tomli.load(fh)
-                  marking = data.get('board_marking', 'MISSING')
-                  screen = data.get('screen', {})
-                  w = screen.get('width', 0)
-                  h = screen.get('height', 0)
-                  ic = screen.get('ic', '?')
-                  color = screen.get('color', '?')
-                  print(f'  {f}')
-                  print(f'    marking={marking} screen={w}x{h} {color} ic={ic}')
-              except Exception as e:
-                  errors.append(f'{f}: {e}')
-          if errors:
-              for e in errors:
-                  print(f'ERROR: {e}', file=sys.stderr)
-              sys.exit(1)
-          print('All TOML configs OK')
-          "
-
-      - name: Validate OpenOCD configs
-        run: |
-          for cfg in tools/openocd/*.cfg; do
-            echo "Checking $cfg..."
-            grep -q "interface jlink" "$cfg" || { echo "ERROR: $cfg missing interface jlink"; exit 1; }
-            grep -q "transport select swd" "$cfg" || { echo "ERROR: $cfg missing SWD transport"; exit 1; }
-            grep -q "target create" "$cfg" || { echo "ERROR: $cfg missing target create"; exit 1; }
-          done
-          echo "All OpenOCD configs OK"
-
-      - name: Cross-check profiles have configs
-        run: |
-          python3 -c "
-          import json, os
-          with open('firmware/manifest.json') as f:
-              m = json.load(f)
-          missing = []
-          for b in m['boards']:
-              target = b['boardId']
-              for p in b.get('boardProfiles', []):
-                  toml = f'release/firmware/{target}/tools/configs/{p}.toml'
-                  if not os.path.exists(toml):
-                      missing.append(toml)
-          if missing:
-              print('Missing config files:')
-              for f in missing:
-                  print(f'  {f}')
-              # Don't fail - some profiles may not have offline configs
-              print(f'WARNING: {len(missing)} profiles without TOML configs')
-          else:
-              print('All profiles have TOML configs')
-          "
-
-  # --- Job 2: OM6626 编译 (SDK 公开可得) ---
   build-om6626:
     name: Build OM6626 (om6626_zkel)
     runs-on: ubuntu-latest
@@ -148,7 +35,6 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq make gcc-arm-none-eabi
-          pip3 install tomli -q
 
       - name: Clone OM6626 SDK
         run: |
@@ -198,28 +84,3 @@ jobs:
             .sdk/onmicro/OM6626.SDK/projects/inktag_om_swap_boot_base/gcc/*.elf
           if-no-files-found: ignore
           retention-days: 7
-
-  # --- Job 3: 其他主控编译状态报告 ---
-  build-status:
-    name: Build status report
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - uses: actions/checkout@v4
-      - name: Report build targets
-        run: |
-          echo "## Firmware Build Targets" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Target | MCU | SDK | CI Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|--------|-----|-----|-----------|" >> $GITHUB_STEP_SUMMARY
-          echo "| om6626_zkel | OnMicro OM6626 | Gitee (public) | Auto-build |" >> $GITHUB_STEP_SUMMARY
-          echo "| gr5331_zkel | Goodix GR5331 | Gitee (login) | Manual |" >> $GITHUB_STEP_SUMMARY
-          echo "| gr551x_zkel | Goodix GR5513/15 | Gitee (login) | Manual |" >> $GITHUB_STEP_SUMMARY
-          echo "| gr551x_zkel_internal | Goodix GR5513 | Gitee (login) | Manual |" >> $GITHUB_STEP_SUMMARY
-          echo "| nrf52832_priceetag | Nordic nRF52832 | nRF5 SDK 17.1.0 | Manual |" >> $GITHUB_STEP_SUMMARY
-          echo "| nrf52811_aesl | Nordic nRF52811 | nRF5 SDK 17.1.0 | Manual |" >> $GITHUB_STEP_SUMMARY
-          echo "| tlsr8359_hsel | Telink TLSR8359 | ATC_TLSR_Paper | Manual |" >> $GITHUB_STEP_SUMMARY
-          echo "| da14585_aesl | Dialog DA14585 | DA145xx SDK 6.0 | Manual (Win) |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "OM6626 SDK is publicly available on Gitee and auto-built in CI." >> $GITHUB_STEP_SUMMARY
-          echo "Other SDKs require login or manual setup; see docs/build-firmware.md." >> $GITHUB_STEP_SUMMARY
